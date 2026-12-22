@@ -1,0 +1,57 @@
+
+# Gradle
+
+.gradle/
+
+build/
+
+
+
+# Java
+
+*.class
+
+*.log
+
+
+
+# Eclipse
+
+.settings/
+
+.classpath
+
+.project
+
+
+
+# IntelliJ
+
+.idea/
+
+
+
+# VS Code
+
+.vscode/
+
+
+
+# Secrets and environment variables
+
+.env
+
+.env.*
+
+!.env.example
+
+
+
+# Sistema operacional
+
+.DS_Store
+
+Thumbs.db
+
+bin/
+src/main/resources/liquibase.properties
