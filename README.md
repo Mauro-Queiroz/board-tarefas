@@ -1,18 +1,20 @@
 # Board de Tarefas
 
-Aplicação Java para gerenciamento de quadros e cartões de tarefas, desenvolvida como projeto de estudo e portfólio para praticar programação Java Back-end, JDBC, persistência em banco de dados e controle de versões.
+Aplicação Java para gerenciamento de quadros e cartões de tarefas, desenvolvida como projeto de estudo e portfólio com foco em desenvolvimento Back-end, persistência de dados e organização de código.
+
+O projeto utiliza JDBC para comunicação direta com o banco de dados MySQL e Liquibase para controle e execução de migrações do banco.
 
 ## Tecnologias utilizadas
 
-- Java 17
-- Gradle 8.14.8
-- Gradle Kotlin DSL
-- JDBC
-- MySQL 8.4
-- Liquibase 4.29.1
-- Lombok 1.18.34
-- JUnit 5.11.4
-- Git e GitHub
+- **Java 17**
+- **Gradle 8.14.8**
+- **Gradle Kotlin DSL**
+- **JDBC**
+- **MySQL 8.4**
+- **Liquibase 4.29.1**
+- **Lombok 1.18.34**
+- **JUnit 5.11.4**
+- **Git e GitHub**
 
 ## Funcionalidades
 
@@ -25,18 +27,32 @@ Aplicação Java para gerenciamento de quadros e cartões de tarefas, desenvolvi
 - Desbloquear cartões informando o motivo.
 - Excluir quadros.
 
-## Organização das colunas
+## Fluxo de gerenciamento das tarefas
 
 Cada quadro é criado com quatro colunas:
 
-1. A Fazer — INITIAL
-2. Em andamento — PENDING
-3. Concluído — FINAL
-4. Cancelado — CANCEL
+1. **A Fazer** — INITIAL
+2. **Em andamento** — PENDING
+3. **Concluído** — FINAL
+4. **Cancelado** — CANCEL
 
-A movimentação sequencial permite avançar cartões pelas colunas, respeitando as regras de bloqueio e finalização.
+Os cartões podem ser movimentados entre as colunas conforme as regras implementadas no projeto. Cartões bloqueados não podem ser movimentados até que sejam desbloqueados.
 
-## Estrutura do projeto
+## Organização do projeto
+
+O projeto está organizado em pacotes com responsabilidades separadas:
+
+- `dto`: objetos utilizados para transferência de dados.
+- `exception`: exceções específicas da aplicação.
+- `persistence.config`: configuração da conexão com o banco de dados.
+- `persistence.converter`: conversores de dados.
+- `persistence.dao`: acesso e operações de persistência.
+- `persistence.entity`: entidades utilizadas na persistência.
+- `persistence.migration`: estratégia de migração do banco.
+- `service`: regras de negócio.
+- `ui`: interface de interação pelo terminal.
+
+### Estrutura de diretórios
 
 ```
 board-tarefas/
@@ -54,12 +70,18 @@ board-tarefas/
 │   │   │   │   ├── entity/
 │   │   │   │   └── migration/
 │   │   │   ├── service/
-│   │   │   ├── Main.java
-│   │   │   └── MainMenu.java
+│   │   │   ├── ui/
+│   │   │   │   └── MainMenu.java
+│   │   │   └── Main.java
 │   │   └── resources/
 │   │       └── db/changelog/
+│   │           └── migrations/
 │   └── test/
 │       └── java/br/com/dio/
+│           ├── persistence/
+│           │   ├── config/
+│           │   └── dao/
+│           └── service/
 ├── .gitignore
 ├── build.gradle.kts
 ├── gradle.properties
@@ -71,13 +93,13 @@ board-tarefas/
 
 ## Pré-requisitos
 
-Antes de executar o projeto, tenha instalado:
+Para executar o projeto, é necessário ter:
 
 - JDK 17.
-- MySQL 8.4 ou compatível.
+- MySQL 8.4 ou versão compatível.
 - Git.
 
-O Gradle Wrapper já está incluído no projeto. Não é necessário instalar o Gradle globalmente.
+O Gradle Wrapper já está incluído no repositório. Não é necessário instalar o Gradle globalmente.
 
 ## Configuração do banco de dados
 
@@ -92,96 +114,85 @@ COLLATE utf8mb4_0900_ai_ci;
 Crie um usuário para a aplicação, caso ainda não exista:
 
 ```
-CREATE USER 'board'@'localhost' IDENTIFIED BY 'SUA_SENHA';
+CREATE USER 'board'@'localhost'
+IDENTIFIED BY 'SUA_SENHA';
 
 GRANT ALL PRIVILEGES ON board.* TO 'board'@'localhost';
-
-FLUSH PRIVILEGES;
 ```
 
-Substitua `SUA_SENHA` por uma senha definida localmente. Não coloque senhas reais neste README ou no código-fonte.
+Substitua `SUA_SENHA` por uma senha de sua escolha.
 
-## Variáveis de ambiente
+### Configuração das variáveis de ambiente
 
-A aplicação utiliza variáveis de ambiente para configurar a conexão JDBC:
+A aplicação utiliza variáveis de ambiente para configurar a conexão com o banco de dados.
 
-| Variável    | Descrição                            |
-| ----------- | ------------------------------------ |
-| DB_URL      | Endereço de conexão JDBC com o MySQL |
-| DB_USER     | Usuário do banco                     |
-| DB_PASSWORD | Senha do banco                       |
+No terminal Ubuntu/Linux, configure:
 
-Exemplo para Ubuntu ou WSL:
-
-```
-export DB_USER=board
-
+```bash
 export DB_URL="jdbc:mysql://127.0.0.1:3306/board?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
-
+export DB_USER="board"
 read -s -p "Senha do MySQL: " DB_PASSWORD
 export DB_PASSWORD
 echo
 ```
 
-A senha deve ser informada somente no terminal, sem ser adicionada ao código-fonte ou ao repositório.
+A senha será solicitada diretamente no terminal e não ficará escrita no código-fonte ou no README.
 
-## Execução do projeto
+**Importante:** não publique senhas ou credenciais no GitHub.
 
-Na raiz do projeto, execute:
+## Executando o projeto
+
+Clone o repositório:
 
 ```
-./gradlew --no-daemon clean test
+git clone https://github.com/Mauro-Queiroz/board-tarefas.git
 ```
 
-Para iniciar a aplicação:
+Acesse o diretório:
+
+```
+cd board-tarefas
+```
+
+Execute a aplicação:
 
 ```
 ./gradlew --no-daemon run
 ```
 
-A aplicação executa as migrações do Liquibase e apresenta um menu interativo no terminal.
+O menu interativo será apresentado no terminal.
 
-## Menu da aplicação
+Na primeira execução, as migrações do banco de dados são gerenciadas pelo Liquibase.
 
-```
-========== BOARD DE TAREFAS ==========
-1 - Criar quadro
-2 - Consultar quadro e cartões
-3 - Criar cartão
-4 - Mover cartão
-5 - Bloquear cartão
-6 - Desbloquear cartão
-7 - Excluir quadro
-0 - Sair
-```
+## Testes automatizados
 
-## Testes
-
-Os testes automatizados utilizam JUnit 5 e verificam a conexão com o banco de dados, operações de persistência e serviços implementados.
-
-Para executar todos os testes:
+Para executar os testes:
 
 ```
-./gradlew --no-daemon clean test
+./gradlew --no-daemon test
 ```
 
-## Migrações do banco de dados
+Os testes cobrem componentes de conexão, persistência e regras de negócio.
 
-O Liquibase controla a estrutura do banco de dados por meio de arquivos SQL localizados em:
+## Objetivos de aprendizado
 
-```
-src/main/resources/db/changelog/migrations/
-```
+Este projeto foi desenvolvido para praticar conceitos importantes do desenvolvimento Java Back-end:
 
-As alterações são organizadas e registradas nas tabelas de controle do Liquibase.
+- Programação orientada a objetos.
+- Organização em camadas e separação de responsabilidades.
+- Persistência de dados utilizando JDBC.
+- Operações com banco de dados MySQL.
+- Controle de transações.
+- Migrações de banco de dados com Liquibase.
+- Tratamento de exceções.
+- Testes automatizados com JUnit.
+- Gerenciamento de dependências e execução com Gradle.
+- Controle de versões com Git e GitHub.
 
-## Observações
+## Repositório
 
-- As credenciais do banco de dados devem permanecer fora do repositório.
-- O diretório `build/` contém arquivos gerados pelo Gradle e não deve ser versionado.
-- O Gradle Wrapper permite executar o projeto utilizando a versão configurada do Gradle.
-- Projeto desenvolvido para fins de estudo e portfólio profissional.
+[GitHub — Board de Tarefas](https://github.com/Mauro-Queiroz/board-tarefas)
 
-## Autor
+---
 
-Projeto de estudo Java Back-end — Board de Tarefas.
+**Projeto de estudo e portfólio — Java Back-end.**
